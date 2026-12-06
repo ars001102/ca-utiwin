@@ -681,7 +681,8 @@ html[data-lv="ruled"] .cal-grid .cal-blank { height: 72px; }
 .cal-cell .mk { position: absolute; top: -7px; right: -5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; z-index: 2; transform: rotate(10deg); box-shadow: 0 0 0 2px var(--card), 0 2px 4px var(--shadow); }
 .cal-cell { overflow: visible; }
 .mk-ico { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; flex: none; }
-.mk-ics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.mk-ics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; position: relative; max-height: 154px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; scrollbar-width: none; }
+.mk-ics::-webkit-scrollbar { display: none; }
 .mk-ics button { height: 44px; border: 2px solid transparent; border-radius: 14px; background: var(--track); color: var(--bar); display: grid; place-items: center; }
 .mk-ics button[aria-checked="true"] { border-color: var(--bar); background: var(--card); }
 button.mk-chip { border: 0; color: var(--text); min-height: 32px; }
@@ -1369,7 +1370,8 @@ html[data-lv="ruled"] .cal-grid .cal-blank { height: 72px; }
 .cal-cell .mk { position: absolute; top: -7px; right: -5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; z-index: 2; transform: rotate(10deg); box-shadow: 0 0 0 2px var(--card), 0 2px 4px var(--shadow); }
 .cal-cell { overflow: visible; }
 .mk-ico { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; flex: none; }
-.mk-ics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.mk-ics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; position: relative; max-height: 154px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; scrollbar-width: none; }
+.mk-ics::-webkit-scrollbar { display: none; }
 .mk-ics button { height: 44px; border: 2px solid transparent; border-radius: 14px; background: var(--track); color: var(--bar); display: grid; place-items: center; }
 .mk-ics button[aria-checked="true"] { border-color: var(--bar); background: var(--card); }
 button.mk-chip { border: 0; color: var(--text); min-height: 32px; }
@@ -2999,7 +3001,7 @@ html[data-lv="ruled"] :not(#_):not(#__):not(#___) .rm-seg button[aria-pressed="t
 .wcal { background: var(--wc-tint, var(--card)); }
 .wc-pat { display: none; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 0; }
 .wcal[data-cp] > .wc-pat, .wcal[data-ch] .cal-bar > .wc-pat { display: block; }
-.wcal .cal-bar > .wc-pat.hd { --text: var(--head-fg, var(--text)); border-radius: 6px 6px 0 0; }
+.wcal .cal-bar > .wc-pat.hd { --text: var(--head-fg); border-radius: 6px 6px 0 0; }
 .wcal .cal-bar { z-index: 1; }
 .wcal .cal-bar > :not(.wc-pat) { position: relative; z-index: 1; }
 .wcal .cal-bar::before { z-index: 2; }
@@ -3007,6 +3009,12 @@ html[data-lv="ruled"] :not(#_):not(#__):not(#___) .rm-seg button[aria-pressed="t
 html .wcal[data-cp] .cal-week { background: color-mix(in srgb, var(--card) 80%, transparent); border-radius: 4px; margin-left: 2px; margin-right: 2px; }
 html .wcal[data-cp] .cal-grid .cal-cell:not(.past) { background: color-mix(in srgb, var(--card) 80%, transparent) !important; }
 html .wcal[data-cp] .cal-grid.mo { background: none; }
+/* calendar days (card and notebook layouts alike): past 40% / past with entries 60% / today 80% of the calendar's theme colour; the number picks dark or light ink by its own background */
+html :not(#_):not(#__) .wcal .cal-grid .cal-cell.past { --dc: color-mix(in srgb, var(--wc-acc, var(--accent)) 40%, var(--card)); background: var(--dc) !important; color: oklch(from var(--dc) clamp(.22, (.62 - l) * 100000, .96) 0 0); }
+html :not(#_):not(#__) .wcal .cal-grid .cal-cell.past.has { --dc: color-mix(in srgb, var(--wc-acc, var(--accent)) 60%, var(--card)); }
+html :not(#_):not(#__) .wcal .cal-grid .cal-cell.today, html :not(#_):not(#__) .wcal .cal-grid .cal-cell.today.past { --dc: color-mix(in srgb, var(--wc-acc, var(--accent)) 80%, var(--card)); background: var(--dc) !important; color: oklch(from var(--dc) clamp(.22, (.62 - l) * 100000, .96) 0 0); }
+/* today's dot: the day's theme hue, made deep on a light tint and pale on a dark tint, so it stays visible on any colour */
+html :not(#_):not(#__) .wcal .cal-grid .cal-cell.today .dot-today { background: color-mix(in srgb, var(--wc-acc, var(--accent)) 45%, currentColor); background: oklch(from var(--dc) calc(.42 + .46 * clamp(0, (.62 - l) * 100000, 1)) min(calc(c * 3), .13) h); box-shadow: 0 0 0 1.5px oklch(from var(--dc) calc(.96 - .74 * clamp(0, (.62 - l) * 100000, 1)) 0 0 / .9); width: 7px; height: 7px; }
 #cthsheet > * { flex-shrink: 0; }
 #cth-sw .sw.dflt { background: conic-gradient(var(--accent) 0 50%, var(--card) 0); border: 1.5px solid var(--line); }
 
@@ -4025,9 +4033,9 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
       var dark = T.state.mode === 'dark', hb = dark ? cthMix(hex, '#161916', .9) : hex, DK = dark ? '#1B221C' : '#1F2D22', LT = '#F1F5EE';
       function rt(a, b) { var x = cthLum(a), y = cthLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
       var cd = rt(hb, DK), cl = rt(hb, LT), fg = (cd >= 4.5 || cd >= cl) ? DK : LT;
-      el.style.setProperty('--head-bg', hb); el.style.setProperty('--head-fg', fg);
+      el.style.setProperty('--head-bg', hb); el.style.setProperty('--head-fg', fg); el.style.setProperty('--wc-acc', hex);
       el.style.setProperty('--wc-tint', 'color-mix(in srgb, ' + hex + (dark ? ' 18%' : ' 14%') + ', var(--card))');
-    } else { el.style.removeProperty('--head-bg'); el.style.removeProperty('--head-fg'); el.style.removeProperty('--wc-tint'); }
+    } else { el.style.removeProperty('--head-bg'); el.style.removeProperty('--head-fg'); el.style.removeProperty('--wc-tint'); el.style.removeProperty('--wc-acc'); }
     if (CTH.p) el.setAttribute('data-cp', CTH.p); else el.removeAttribute('data-cp');
     if (CTH.h) el.setAttribute('data-ch', CTH.h); else el.removeAttribute('data-ch');
     el.querySelectorAll('.wc-pat').forEach(function (i) { i.setAttribute('data-p', i.classList.contains('hd') ? CTH.h : CTH.p); });
@@ -4681,7 +4689,9 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
   try { var co = JSON.parse(localStorage.getItem('ledger-catov-v1') || 'null'); if (co && co.exp && co.inc) CATOV = co; } catch (err) {}
   function persistCOV() { try { localStorage.setItem('ledger-catov-v1', JSON.stringify(CATOV)); } catch (err) {} }
   function catCol(type, name) { var c = cusOf(type, name); if (c) return c.col || ''; var o = CATOV[type] && CATOV[type][name]; return o && o.col || ''; }
-  function catColSt(type, name) { var c = catCol(type, name); return c ? ' style="background:' + cvar(c) + ';color:' + onCol(c) + '"' : ''; }
+  function catIcl(type, name) { var c = cusOf(type, name), v = c ? c.icl : ((CATOV[type] && CATOV[type][name]) || {}).icl; return v === 'dark' || v === 'light' ? v : ''; }
+  function iclAt(type, name) { var v = catIcl(type, name); return v ? ' data-icl="' + v + '"' : ''; }
+  function catColSt(type, name) { var c = catCol(type, name); return (c ? ' style="background:' + cvar(c) + ';color:' + onCol(c) + '"' : '') + iclAt(type, name); }
   function catIcon(type, name) {
     var c = cusOf(type, name);
     if (c) return LIB[c.ic] || ICONS['其他'];
@@ -4693,7 +4703,8 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
   var TRI = '<path d="M4 8h14l-3-3M20 16H6l3 3"/>';
   function iconFor(e) { return e.rc ? '<path d="M5 12l5 5 9-10"/>' : e.type === 'tr' ? TRI : catIcon(e.type, e.cat); }
   function trName(e) { var f = epOf(e.from), t = epOf(e.to); return (f ? f.name : '已刪除帳戶') + ' → ' + (t ? t.name : '已刪除帳戶'); }
-  function tileCol(e) { if (e.type !== 'tr') { var cc = catCol(e.type, e.cat); if (cc) return ' style="background:' + cvar(cc) + ';color:' + onCol(cc) + '"'; } var a = acctOf(e.type === 'tr' ? e.from : e.acct); return a && a.col ? ' style="background:' + cvar(a.col) + ';color:' + onCol(a.col) + '"' : ''; }
+  function tileCol(e) { return tileCol0(e) + (e.type !== 'tr' ? iclAt(e.type, e.cat) : ''); }
+  function tileCol0(e) { if (e.type !== 'tr') { var cc = catCol(e.type, e.cat); if (cc) return ' style="background:' + cvar(cc) + ';color:' + onCol(cc) + '"'; } var a = acctOf(e.type === 'tr' ? e.from : e.acct); return a && a.col ? ' style="background:' + cvar(a.col) + ';color:' + onCol(a.col) + '"' : ''; }
   function rowHtml(e, ctx) {
     var tr = e.type === 'tr', sign, cls = '';
     var note = (tr ? esc(trName(e)) + (e.note ? ' ｜ ' + esc(e.note) : '') : (e.note ? esc(e.note) : ''));
@@ -4974,14 +4985,38 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
     check: '<path d="M5 12l5 5 9-10"/>',
     pin: '<path d="M12 21s-6-5.500-6-11a6 6 0 0 1 12 0c0 5.500-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
     cake: '<path d="M4 20h16v-7H4z"/><path d="M4 16c2 1.500 3 1.500 4 0s3-1.500 4 0 3 1.500 4 0 2-1.500 4 0"/><path d="M12 10V7"/>',
-    cart: '<path d="M3 4h3l2.500 11h9.500l2-8H7"/><circle cx="10" cy="19.500" r="1.500"/><circle cx="17" cy="19.500" r="1.500"/>'
+    cart: '<path d="M3 4h3l2.500 11h9.500l2-8H7"/><circle cx="10" cy="19.500" r="1.500"/><circle cx="17" cy="19.500" r="1.500"/>',
+    home: '<path d="M4 11l8-7 8 7M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
+    car: '<path d="M4 16v-4l2-5h12l2 5v4zM4 16v3h3v-3M17 16v3h3v-3M6 12h12"/>',
+    plane: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',
+    medical: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    book: '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"/>',
+    music: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+    coffee: '<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.500a2.500 2.500 0 0 1 0 5H16M8 3v3M12 3v3"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2.500"/><path d="M9 7V5a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 5v2M3 13h18"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+    paw: '<circle cx="7" cy="10" r="1.700"/><circle cx="11" cy="6.500" r="1.700"/><circle cx="16" cy="7.500" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/><path d="M12 12c-3 0-5 3.500-4 5.500 1 1.800 3 .5 4 .5s3 1.300 4-.5c1-2-1-5.500-4-5.500z"/>',
+    clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/>',
+    card: '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 15h3"/>',
+    bolt: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
+    drop: '<path d="M12 3.500s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
+    flame: '<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 0-3-.5-6 1-9.500z"/>',
+    shield: '<path d="M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'
   };
+  function icsSet(el, html) {
+    var st = el.scrollTop; el.innerHTML = html; el.scrollTop = st;
+    var b = el.querySelector('[aria-checked="true"]'); if (!b) return;
+    var t = b.offsetTop, h = b.offsetHeight;
+    if (t < el.scrollTop) el.scrollTop = Math.max(0, t - 3); else if (t + h > el.scrollTop + el.clientHeight) el.scrollTop = t + h - el.clientHeight + 3;
+  }
   function mkBadge(m, sz) { return '<i class="mk-ico" style="background:' + cvar(m.c) + ';width:' + sz + 'px;height:' + sz + 'px">' + svg(MI[m.ic] || MI.star, Math.round(sz * 0.62), 2.600) + '</i>'; }
   var MCOLS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
   var mksheet = $('mksheet'), scrim11 = $('scrim11'), MS = { key: '', src: null, c: 'c3', ic: 'star', rep: false };
   function renderMS() {
     $('mk-cols').innerHTML = colRow(MS.c, false);
-    $('mk-ics').innerHTML = Object.keys(MI).map(function (k) { return '<button role="radio" data-mi="' + k + '" aria-label="圖標 ' + k + '" aria-checked="' + (MS.ic === k) + '">' + svg(MI[k], 24, 2.200) + '</button>'; }).join('');
+    icsSet($('mk-ics'), Object.keys(MI).map(function (k) { return '<button role="radio" data-mi="' + k + '" aria-label="圖標 ' + k + '" aria-checked="' + (MS.ic === k) + '">' + svg(MI[k], 24, 2.200) + '</button>'; }).join(''));
     $('mk-rep').setAttribute('aria-checked', String(MS.rep));
   }
   $('mk-ics').addEventListener('click', function (e) { var b = e.target.closest('[data-mi]'); if (!b) return; MS.ic = b.getAttribute('data-mi'); renderMS(); });
@@ -5326,10 +5361,15 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
   $('en-body').addEventListener('contextmenu', function (e) { if (e.target.closest('[data-cus]')) e.preventDefault(); });
 
   /* custom category sheet */
-  var csheet = $('csheet'), scrim4 = $('scrim4'), CE = { t: 'exp', ix: -1, ic: '星星', col: '', b: null, from: 'en' };
-  function renderCatSheet() {
+  var csheet = $('csheet'), scrim4 = $('scrim4'), CE = { t: 'exp', ix: -1, ic: '星星', col: '', icl: 'auto', b: null, from: 'en' };
+  window.__ceIcl = function () { return CE.icl || 'auto'; };
+  function paintPrev() {
     $('cs-prev').innerHTML = svg(LIB[CE.ic] || ICONS['其他'], 28);
     $('cs-prev').style.cssText = CE.col ? 'background:' + cvar(CE.col) + ';color:' + onCol(CE.col) : '';
+    if (CE.icl === 'dark' || CE.icl === 'light') $('cs-prev').setAttribute('data-icl', CE.icl); else $('cs-prev').removeAttribute('data-icl');
+  }
+  function renderCatSheet() {
+    paintPrev();
     $('cs-cols').innerHTML = colRow(CE.col, true);
     renderIcons('cs', CE.ic);
   }
@@ -5342,16 +5382,17 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
   }
   function openCat(ix) {
     CE.t = EN.type === 'inc' ? 'inc' : 'exp'; CE.ix = ix; CE.b = null; CE.from = 'en';
-    CE.ic = ix > -1 ? CUS[CE.t][ix].ic : '星星'; CE.col = ix > -1 ? (CUS[CE.t][ix].col || '') : '';
+    CE.ic = ix > -1 ? CUS[CE.t][ix].ic : '星星'; CE.col = ix > -1 ? (CUS[CE.t][ix].col || '') : ''; CE.icl = ix > -1 ? (CUS[CE.t][ix].icl || 'auto') : 'auto';
     $('cs-name').value = ix > -1 ? CUS[CE.t][ix].name : ''; $('cs-name').disabled = false;
     $('cs-del').hidden = ix < 0; $('cs-del').textContent = '刪除'; $('cs-rm').hidden = true;
     renderCatSheet(); setCat(true);
   }
   bindCols($('cs-cols'), function (c) { CE.col = c; renderCatSheet(); });
+  $('cs-cols').addEventListener('click', function (e) { var b = e.target.closest('.icl-mini button'); if (!b) return; var v = b.getAttribute('data-icl'); CE.icl = v === 'dark' || v === 'light' ? v : 'auto'; paintPrev(); });
   function openCatEd(t, ix, b) {
     CE.t = t; CE.ix = ix; CE.b = b || null; CE.from = 'cm';
-    if (b) { var o = CATOV[t][b] || {}; CE.ic = o.ic || catKey(t, b); CE.col = o.col || ''; $('cs-name').value = b; $('cs-name').disabled = true; $('cs-del').hidden = !CATOV[t][b]; $('cs-del').textContent = '還原預設'; $('cs-rm').hidden = false; }
-    else { CE.ic = ix > -1 ? CUS[t][ix].ic : '星星'; CE.col = ix > -1 ? (CUS[t][ix].col || '') : ''; $('cs-name').value = ix > -1 ? CUS[t][ix].name : ''; $('cs-name').disabled = false; $('cs-del').hidden = ix < 0; $('cs-del').textContent = '刪除'; $('cs-rm').hidden = true; }
+    if (b) { var o = CATOV[t][b] || {}; CE.ic = o.ic || catKey(t, b); CE.col = o.col || ''; CE.icl = o.icl || 'auto'; $('cs-name').value = b; $('cs-name').disabled = true; $('cs-del').hidden = !CATOV[t][b]; $('cs-del').textContent = '還原預設'; $('cs-rm').hidden = false; }
+    else { CE.ic = ix > -1 ? CUS[t][ix].ic : '星星'; CE.col = ix > -1 ? (CUS[t][ix].col || '') : ''; CE.icl = ix > -1 ? (CUS[t][ix].icl || 'auto') : 'auto'; $('cs-name').value = ix > -1 ? CUS[t][ix].name : ''; $('cs-name').disabled = false; $('cs-del').hidden = ix < 0; $('cs-del').textContent = '刪除'; $('cs-rm').hidden = true; }
     renderCatSheet(); setCat(true);
   }
   function catKey(t, name) { var p = t === 'inc' ? IN_ICONS[name] : ICONS[name]; var k = '其他'; Object.keys(LIB).forEach(function (x) { if (LIB[x] === p) k = x; }); return k; }
@@ -5361,7 +5402,7 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
   $('cs-save').addEventListener('click', function () {
     if (CE.b) {
       var dk0 = catKey(CE.t, CE.b);
-      if (CE.ic === dk0 && !CE.col) delete CATOV[CE.t][CE.b]; else CATOV[CE.t][CE.b] = { ic: CE.ic, col: CE.col };
+      if (CE.ic === dk0 && !CE.col && CE.icl === 'auto') delete CATOV[CE.t][CE.b]; else { CATOV[CE.t][CE.b] = { ic: CE.ic, col: CE.col }; if (CE.icl !== 'auto') CATOV[CE.t][CE.b].icl = CE.icl; }
       persistCOV(); $('en-body').removeAttribute('data-sig'); setCat(false); renderAll(); renderEntry(); renderCm(); return;
     }
     var name = $('cs-name').value.trim();
@@ -5371,9 +5412,9 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
     if (taken.indexOf(name) > -1 || name === '自訂') { showToast('已經有「' + name + '」了'); return; }
     if (CE.ix > -1) {
       var old = CUS[CE.t][CE.ix].name;
-      CUS[CE.t][CE.ix] = { name: name, ic: CE.ic }; if (CE.col) CUS[CE.t][CE.ix].col = CE.col;
+      CUS[CE.t][CE.ix] = { name: name, ic: CE.ic }; if (CE.col) CUS[CE.t][CE.ix].col = CE.col; if (CE.icl !== 'auto') CUS[CE.t][CE.ix].icl = CE.icl;
       if (old !== name) { E.forEach(function (x) { if (x.type === CE.t && x.cat === old) x.cat = name; }); persistE(); if (EN.cat === old) EN.cat = name; }
-    } else { var nc = { name: name, ic: CE.ic }; if (CE.col) nc.col = CE.col; CUS[CE.t].push(nc); if (CE.from === 'en') EN.cat = name; else if (CE.from === 'rc') { RF.cat = name; renderRemForm(); } }
+    } else { var nc = { name: name, ic: CE.ic }; if (CE.col) nc.col = CE.col; if (CE.icl !== 'auto') nc.icl = CE.icl; CUS[CE.t].push(nc); if (CE.from === 'en') EN.cat = name; else if (CE.from === 'rc') { RF.cat = name; renderRemForm(); } }
     persistC(); $('en-body').removeAttribute('data-sig');
     setCat(false); renderAll(); renderEntry(); renderCm();
   });
@@ -5713,7 +5754,7 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
   var emsheet = $('emsheet'), scrim22 = $('scrim22'), EM = { ic: 'star', c: 'c3' };
   function renderEM() {
     $('em-cols').innerHTML = colRow(EM.c, false);
-    $('em-ics').innerHTML = Object.keys(MI).map(function (k) { return '<button role="radio" data-mi="' + k + '" aria-label="圖標 ' + k + '" aria-checked="' + (EM.ic === k) + '">' + svg(MI[k], 24, 2.200) + '</button>'; }).join('');
+    icsSet($('em-ics'), Object.keys(MI).map(function (k) { return '<button role="radio" data-mi="' + k + '" aria-label="圖標 ' + k + '" aria-checked="' + (EM.ic === k) + '">' + svg(MI[k], 24, 2.200) + '</button>'; }).join(''));
   }
   function setEM(open) { emsheet.classList.toggle('open', open); scrim22.classList.toggle('open', open); syncLayers(open); }
   $('en-mk-chip').addEventListener('click', function () {
@@ -7585,12 +7626,20 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
     if (t.readOnly || t.disabled || t.closest('.en-typ') || t.closest('#lock')) return false;
     return true;
   }
+  /* the app is drawn with CSS zoom (--ui). Chrome reports rects in on-screen px, iPhone Safari in the zoomed element's own px,
+     so read the zoom wrapper once: if its rect width equals its layout width the rect is un-zoomed and gets multiplied back */
+  function vrect(el) {
+    var r = el.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')), k = 1;
+    var c = z > 0 && z < 1 && el.closest ? el.closest('.phone > *') : null;
+    if (c && c.offsetWidth > 50) { var q = c.getBoundingClientRect().width / c.offsetWidth; k = Math.abs(q - 1) < Math.abs(q - z) ? z : 1; }
+    return { left: r.left * k, right: r.right * k, top: r.top * k, bottom: r.bottom * k, width: r.width * k, height: r.height * k };
+  }
   function place() {
     raf = 0; if (!cur || !document.contains(cur)) { hide(); return; }
-    var r = cur.getBoundingClientRect();
+    var r = vrect(cur);
     if (r.width < 4 || r.height < 4) { btn.hidden = true; } else {
       btn.hidden = false;
-      var narrow = r.width < 80, vw = document.documentElement.clientWidth, bx = cur.closest('.sheet, .page, .phone'), bound = Math.min(vw, bx ? bx.getBoundingClientRect().right : vw) - 8;
+      var narrow = r.width < 80, vw = document.documentElement.clientWidth, bx = cur.closest('.sheet, .page, .phone'), bound = Math.min(vw, bx ? vrect(bx).right : vw) - 8;
       var lx = narrow ? (r.right + 6 + 34 <= bound ? r.right + 6 : r.left - 40) : Math.min(r.right - 34, bound - 34);
       btn.style.left = Math.round(lx) + 'px';
       btn.style.top = Math.round(r.top + r.height / 2 - 17) + 'px';
@@ -7608,8 +7657,9 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
     if (!okField(t)) { if (cur && t !== cur) hide(); return; }
     if (cur && cur !== t) hide();
     cur = t;
-    if (t.dataset.okPad === undefined && t.getBoundingClientRect().width >= 80) { t.dataset.okPad = t.style.paddingRight || ''; t.style.paddingRight = '56px'; }
-    if (t.dataset.okFlex === undefined && t.getBoundingClientRect().width >= 80 && t.parentElement && getComputedStyle(t.parentElement).display === 'flex') { t.dataset.okFlex = JSON.stringify([t.style.flex, t.style.width, t.style.minWidth]); t.style.flex = '1 1 auto'; t.style.width = 'auto'; t.style.minWidth = '0'; }
+    var wide = vrect(t).width >= 80;
+    if (t.dataset.okPad === undefined && wide) { t.dataset.okPad = t.style.paddingRight || ''; t.style.paddingRight = '56px'; }
+    if (t.dataset.okFlex === undefined && wide && t.parentElement && getComputedStyle(t.parentElement).display === 'flex') { t.dataset.okFlex = JSON.stringify([t.style.flex, t.style.width, t.style.minWidth]); t.style.flex = '1 1 auto'; t.style.width = 'auto'; t.style.minWidth = '0'; }
     cancelAnimationFrame(raf); raf = requestAnimationFrame(place);
   });
   document.addEventListener('focusout', function (e) { if (e.target === cur) setTimeout(function () { if (document.activeElement !== cur) hide(); }, 60); });
@@ -7654,21 +7704,21 @@ html :not(#_):not(#__) .as-sep + .as-empty.pg-ee { padding-top: 22px; }
   }
   function lum(a) { var r = a.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r[0] + .7152 * r[1] + .0722 * r[2]; }
   var DARK = lum([0x1F, 0x2A, 0x26]), busy = false, tm = 0, root = document.documentElement;
-  var ICL = 'auto'; try { ICL = localStorage.getItem('ledger-icl') || 'auto'; } catch (err) {}
-  if (ICL !== 'dark' && ICL !== 'light') ICL = 'auto';
-  function iclPaint() { root.setAttribute('data-icl', ICL); document.querySelectorAll('.icl-mini button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-icl') === ICL)); }); }
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.icl-mini button'); if (!b) return; ICL = b.getAttribute('data-icl'); try { localStorage.setItem('ledger-icl', ICL); } catch (err) {} iclPaint(); });
-  function sig() { return [root.getAttribute('data-icl'), root.getAttribute('data-mode'), root.getAttribute('data-lv'), root.getAttribute('data-bgp'), root.style.getPropertyValue('--accent')].join('|'); }
+  /* line colour is per category: the sheet's own value (window.__ceIcl) drives the toggle, each tile carries its category's data-icl */
+  function iclPaint() { var cur = window.__ceIcl ? window.__ceIcl() : 'auto'; document.querySelectorAll('.icl-mini button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-icl') === cur)); }); }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.icl-mini button')) iclPaint(); });
+  function sig() { return [root.getAttribute('data-mode'), root.getAttribute('data-lv'), root.getAttribute('data-bgp'), root.style.getPropertyValue('--accent')].join('|'); }
   function fix() {
     busy = true; var sg = sig();
     document.querySelectorAll(SEL).forEach(function (b) {
-      if (b.getAttribute('data-tx') === sg && b.style.color && b.style.color === b._txc) return;
+      var md = b.getAttribute('data-icl'); md = md === 'dark' || md === 'light' ? md : 'auto'; var sgt = sg + '|' + md;
+      if (b.getAttribute('data-tx') === sgt && b.style.color && b.style.color === b._txc) return;
       b.style.color = '';
       var rgb = parse(getComputedStyle(b).backgroundColor);
-      if (!rgb) { b.setAttribute('data-tx', sg); return; }
-      var L = lum(rgb), white = ICL === 'light' ? true : ICL === 'dark' ? false : 1.05 / (L + .05) > (L + .05) / (DARK + .05);
+      if (!rgb) { b.setAttribute('data-tx', sgt); return; }
+      var L = lum(rgb), white = md === 'light' ? true : md === 'dark' ? false : 1.05 / (L + .05) > (L + .05) / (DARK + .05);
       b.style.color = white ? '#fff' : '#1F2A26';
-      b.setAttribute('data-tx', sg); b._txc = b.style.color;
+      b.setAttribute('data-tx', sgt); b._txc = b.style.color;
     });
     busy = false;
   }
